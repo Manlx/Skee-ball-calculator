@@ -4,21 +4,22 @@ import { LocalStorageToggleStateKey } from "../../components/LocalStorageToggle"
 export type Player = {
   name: string
   score: number
-  id: number
+  id: string
 }
 
 export type PlayersState = {
   players: Player[];
+  activePlayer?: Player;
 }
 
 export const initialPlayersState: PlayersState = {
   players: [
     {
-      id: 0,
+      id: crypto.randomUUID(),
       name: "Jaco",
       score: 0
     }
-  ]
+  ],
 }
 
 const usingLocalStorage = Boolean(localStorage.getItem(LocalStorageToggleStateKey))
@@ -40,13 +41,13 @@ export const playersSlice = createSlice({
     addPlayer: (currentState, action: PayloadAction<{ newPlayerName: string }>) => {
       currentState.players.push({
         name: action.payload.newPlayerName,
-        id: currentState.players.length,
+        id: crypto.randomUUID(),
         score: 0
       })
 
       syncDataToStorage(currentState)
     },
-    removePlayer: (currentState, action: PayloadAction<{ playerIdToRemove: number }>) => {
+    removePlayer: (currentState, action: PayloadAction<{ playerIdToRemove: string }>) => {
 
       currentState.players.splice(
 
@@ -58,6 +59,10 @@ export const playersSlice = createSlice({
       )
 
       syncDataToStorage(currentState)
+    },
+    setActivePlayer: (currentState, action: PayloadAction<{ playerIdForNomination: string }>) => {
+
+      currentState.activePlayer = currentState.players.find((player) => player.id === action.payload.playerIdForNomination)
     }
   }
 })
