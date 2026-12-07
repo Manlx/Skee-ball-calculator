@@ -12,7 +12,7 @@ const Container = styled.div`
   gap: 1rem;
 
   position: absolute;
-  top: 1rem;
+  bottom: 1rem;
 `
 
 export const LocalStorageToggle: React.FC = () => {
@@ -27,7 +27,7 @@ export const LocalStorageToggle: React.FC = () => {
   return (
 
     <Container>
-      <label htmlFor="">Access LocalStorage</label>
+      <label htmlFor="">Remember state</label>
 
       <input
         style={{
