@@ -6,27 +6,45 @@
   font-style: normal;
   /* font-size: 2rem; */
 
-  color: white;
+  color: #09D8C7;
+
+  box-sizing: border-box;
 }
 
 :root {
-  --InputBackgroundColor: #232323;
+  --InputBackgroundColor: #411E3A;
+  --ButtonRadius: 1rem;
 }
 
 body {
-  background-color: #03032d;
-
-  display: block;
+  background-color: #17364F;
 
   height: 100vh;
+  width: 100%;
 }
 
 
 button {
   background-color: var(--InputBackgroundColor);
 
-  padding: 0.25rem 1rem;
-  border-radius: 2rem;
+  padding: 0.4rem 0.75rem;
+
+  /* border: #BD0927 solid 2px; */
+  border-width: 3px;
+  border-color: #500A1F #BD0927;
+  border-style: outset;
+}
+
+button:first-of-type {
+  border-radius: var(--ButtonRadius) var(--ButtonRadius) 0 0;
+}
+
+button:last-of-type {
+  border-radius: 0 0 var(--ButtonRadius) var(--ButtonRadius);
+}
+
+button:only-of-type {
+  border-radius: var(--ButtonRadius);
 }
 
 input {
