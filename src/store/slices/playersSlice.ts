@@ -1,9 +1,14 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { LocalStorageToggleStateKey } from "../../components/LocalStorageToggle";
+import { standardizeDateTime } from "../../helpers/date-utils";
 
 export type Player = {
   name: string
-  score: number
+  score: {
+    value: number
+    when: Date
+    id: string
+  }[]
   id: string
 }
 
@@ -17,7 +22,7 @@ export const initialPlayersState: PlayersState = {
     {
       id: crypto.randomUUID(),
       name: "Jaco",
-      score: 0
+      score: []
     }
   ],
 }
@@ -39,10 +44,11 @@ export const playersSlice = createSlice({
   name: "PlayersState",
   reducers: {
     addPlayer: (currentState, action: PayloadAction<{ newPlayerName: string }>) => {
+
       currentState.players.push({
         name: action.payload.newPlayerName,
         id: crypto.randomUUID(),
-        score: 0
+        score: []
       })
 
       syncDataToStorage(currentState)
@@ -63,6 +69,42 @@ export const playersSlice = createSlice({
     setActivePlayer: (currentState, action: PayloadAction<{ playerIdForNomination: string }>) => {
 
       currentState.activePlayer = currentState.players.find((player) => player.id === action.payload.playerIdForNomination)
+    },
+    addScore: (currentState, action: PayloadAction<{ amount: number, when?: Date, playerId?: string, scoreId?: string }>) => {
+
+      const whenScoreWasAchieved = action.payload.when === undefined ? new Date() : action.payload.when;
+
+      const newScoreId = action.payload.scoreId === undefined ? crypto.randomUUID() : action.payload.scoreId
+
+      if (action.payload.playerId) {
+
+        const targetPlayer = currentState.players.find(player => player.id === action.payload.playerId);
+
+        if (!targetPlayer) {
+
+          console.error(`Player was not found with id: ${action.payload.playerId} to add score ${action.payload.amount} on ${standardizeDateTime(whenScoreWasAchieved)}`)
+          return;
+        }
+
+        targetPlayer.score.push({
+          value: action.payload.amount,
+          when: whenScoreWasAchieved,
+          id: newScoreId
+        })
+      } else {
+
+        if (!currentState.activePlayer) {
+
+          console.error(`No player id was passed, and no active player is selected to add score ${action.payload.amount} on ${standardizeDateTime(whenScoreWasAchieved)}`)
+          return
+        }
+
+        currentState.activePlayer.score.push({
+          value: action.payload.amount,
+          when: whenScoreWasAchieved,
+          id: newScoreId
+        })
+      }
     }
   }
 })
